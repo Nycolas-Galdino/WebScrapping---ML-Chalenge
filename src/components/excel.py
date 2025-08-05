@@ -10,11 +10,29 @@ from models.product import Product
 
 
 def create_workbook() -> Workbook:
+    """
+    Cria um novo Workbook
+
+    Retorna um novo Workbook vazio, pronto para ser preenchido com dados
+
+    Returns:
+        Workbook: O novo Workbook
+    """
     LOGGER.info("Criando o Workbook...")
     return Workbook()
 
 
 def create_worksheet(workbook: Workbook) -> Worksheet:
+    """
+    Cria a Worksheet ativa no Workbook e renomeia para 'Produtos'
+
+    Args:
+        workbook (Workbook): Workbook a ser criado a Worksheet
+
+    Returns:
+        Worksheet: Worksheet criada
+    """
+
     LOGGER.info("Criando a Worksheet...")
     sheet = workbook.active
     sheet.title = "Produtos"
@@ -29,6 +47,16 @@ def save_workbook(workbook: Workbook) -> None:
 
 
 def format_worksheet(worksheet: Worksheet) -> None:
+    """
+    Formata a Worksheet com estilo de tabela.
+
+    Ajusta o tamanho das colunas de acordo com o conte do da coluna,
+    centraliza e ajusta o tamanho da fonte, 
+    adiciona uma borda na primeira linha e,
+    alterna as cores de fundo entre as linhas.
+
+    worksheet (Worksheet): Worksheet a ser formatada
+    """
     LOGGER.info("Formatando a Worksheet...")
     for col in worksheet.columns:
         max_length = 0
@@ -66,6 +94,15 @@ def format_worksheet(worksheet: Worksheet) -> None:
 
 
 def add_products_to_worksheet(worksheet: Worksheet, products: list[Product]) -> None:
+    """Adiciona produtos ao Worksheet.
+
+    Adiciona a lista de produtos recebida como parâmetro ao Worksheet, criando
+    colunas para cada atributo do produto.
+
+    Args:
+        worksheet (Worksheet): Worksheet a ser adicionado os produtos.
+        products (list[Product]): Lista de produtos a ser adicionada ao Worksheet.
+    """
     LOGGER.info("Adicionando produtos ao Worksheet...")
 
     columns = [

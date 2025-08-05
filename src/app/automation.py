@@ -1,12 +1,9 @@
 import re
+
+from playwright.sync_api import ElementHandle, Page, Playwright, sync_playwright
+
 from app import config
 from models.product import Product
-from playwright.sync_api import (
-    sync_playwright,
-    Page,
-    ElementHandle,
-    Playwright,
-)
 
 
 def create_browser(p: Playwright) -> Page:
@@ -196,6 +193,13 @@ def filter_products_infos(products: list[ElementHandle]) -> list[Product]:
 
 
 def upload_file(page: Page, file_path: str) -> None:
+    """
+    Envia o arquivo Excel para o SharePoint
+
+    Args:
+        page (Page): Página do navegador
+        file_path (str): Caminho do arquivo Excel
+    """
     try:
         page.click('//button[@data-automationid="uploadCommand"]')
         page.wait_for_timeout(500)
@@ -209,17 +213,38 @@ def upload_file(page: Page, file_path: str) -> None:
         config.LOGGER.fatal(f"Erro ao enviar o arquivo: {e}")
 
 
-def verify_file_exists_into_sharepoint(page: Page, replace: bool = False) -> bool:
+def verify_file_exists_into_sharepoint(page: Page, replace: bool = False) -> None:
+    """
+    Verifica se o arquivo existe no SharePoint e, se `replace` for True,
+    substitui o arquivo existente pelo novo.
+
+    Args:
+        page (Page): Página do navegador.
+        replace (bool, opcional): Se True, substitui o arquivo existente. Defaults to False.
+    """
+
     if not replace:
         return
 
-    if btn := (page.query_selector('//button[@name="Substituir"]')):
+    if btn := page.query_selector('//button[@name="Substituir"]'):
         btn.click()
         page.wait_for_load_state("networkidle")
         page.wait_for_timeout(2000)
 
 
 def do_scrapping():
+    """
+    Realiza o scrapping do Mercado Livre e retorna uma lista de produtos
+
+    - Acessa a página da lista de produtos do Mercado Livre
+    - Filtra os produtos por faixa de preço
+    - Coleta as informações dos produtos com base nos filtros
+    - Retorna uma lista de produtos com nome, preço, rating e quantidade de reviews
+
+    Returns:
+        list: Lista de produtos
+    """
+
     config.LOGGER.info("Iniciando o scrapping...")
     with sync_playwright() as playwright:
         page = create_browser(playwright)
@@ -240,6 +265,14 @@ def do_scrapping():
 
 
 def upload_file_into_sharepoint() -> None:
+    """
+    Realiza o upload do arquivo Excel gerado para o Sharepoint
+
+    Nota: Esse método assume que o arquivo Excel gerado esteja na variável
+    de configuração `EXCEL_FILEPATH` e que o URL do Sharepoint esteja na
+    variável de configuração `SHAREPOINT_URL`.
+    """
+
     config.LOGGER.info("Upload do arquivo para o Sharepoint...")
     with sync_playwright() as playwright:
         page = create_browser(playwright)
